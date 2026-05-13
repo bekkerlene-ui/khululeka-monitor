@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khululeka | Portfolio Monitoring Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:       #1dd3b0;
+  --teal-d:     #17a38a;
+  --teal-dd:    #0d6b5c;
+  --teal-l:     #86efdb;
+  --teal-xl:    #d4f9f2;
+  --gold:       #ffd23f;
+  --gold-d:     #e8a020;
+  --danger:     #ef476f;
+  --danger-l:   #fde8ed;
+  --warning:    #fca311;
+  --warning-l:  #fff3e0;
+  --success:    #06d6a0;
+  --success-l:  #e0faf3;
+  --bg:         #f0fdf9;
+  --card:       #ffffff;
+  --text:       #0d3b3b;
+  --muted:      #4a7c7c;
+  --border:     #b8e6df;
+  --shadow:     rgba(29,211,176,0.12);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,var(--teal-dd) 0%,var(--teal-d) 45%,var(--teal) 100%);
+  padding:28px 32px 24px;position:relative;overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;top:-60%;right:-5%;width:480px;height:480px;
+  background:radial-gradient(circle,rgba(255,255,255,0.08) 0%,transparent 70%);border-radius:50%
+}
+.header::after{
+  content:'';position:absolute;bottom:-30%;left:-5%;width:320px;height:320px;
+  background:radial-gradient(circle,rgba(255,255,255,0.05) 0%,transparent 70%);border-radius:50%
+}
+.header-inner{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px}
+.header h1{color:#fff;font-size:2rem;font-weight:800;letter-spacing:-0.5px}
+.header p{color:rgba(255,255,255,0.85);font-size:0.95rem;font-weight:300;margin-top:4px}
+.header-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.save-indicator{
+  display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.25);border-radius:20px;
+  padding:6px 14px;font-size:0.8rem;color:rgba(255,255,255,0.9);font-weight:500
+}
+.save-dot{width:7px;height:7px;border-radius:50%;background:#06d6a0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── LAYOUT ── */
+.container{max-width:1700px;margin:0 auto;padding:24px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tab{
+  padding:10px 20px;border-radius:10px;border:2px solid var(--border);
+  background:var(--card);cursor:pointer;font-family:'Outfit',sans-serif;
+  font-size:0.9rem;font-weight:600;color:var(--muted);transition:all 0.25s;white-space:nowrap
+}
+.tab:hover{border-color:var(--teal);color:var(--teal-d);transform:translateY(-1px)}
+.tab.active{background:linear-gradient(135deg,var(--teal),var(--success));border-color:transparent;color:#fff;box-shadow:0 4px 14px var(--shadow)}
+
+.pane{display:none}.pane.active{display:block;animation:fadeUp 0.3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:24px;box-shadow:0 4px 16px var(--shadow);margin-bottom:20px}
+.card-title{font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title::before{content:'';display:inline-block;width:4px;height:18px;background:linear-gradient(180deg,var(--teal),var(--success));border-radius:2px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}
+.kpi{background:var(--card);border-radius:14px;padding:20px 18px;border:1px solid var(--border);box-shadow:0 4px 16px var(--shadow);position:relative;overflow:hidden;transition:transform 0.2s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--success))}
+.kpi-label{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px}
+.kpi-value{font-family:'DM Mono',monospace;font-size:2rem;font-weight:500;color:var(--teal-dd);line-height:1}
+.kpi-sub{font-size:0.78rem;color:var(--muted);margin-top:6px}
+.kpi.warn .kpi-value{color:var(--warning)}
+.kpi.warn::after{background:linear-gradient(90deg,var(--warning),#f7b731)}
+.kpi.danger .kpi-value{color:var(--danger)}
+.kpi.danger::after{background:linear-gradient(90deg,var(--danger),#ff6b9d)}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:0.875rem}
+thead tr{background:linear-gradient(90deg,var(--teal-xl),#e8f9f5)}
+th{padding:12px 14px;text-align:left;font-weight:700;color:var(--teal-dd);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#f7fffe}
+td{padding:11px 14px;color:var(--text);vertical-align:middle}
+.mono{font-family:'DM Mono',monospace;font-size:0.82rem}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.badge-active{background:var(--success-l);color:#0a7a5a}
+.badge-lapsed{background:var(--danger-l);color:#b5173a}
+.badge-high{background:var(--danger-l);color:#b5173a}
+.badge-medium{background:var(--warning-l);color:#8a5a00}
+.badge-low{background:var(--success-l);color:#0a7a5a}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:0.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+input,select,textarea{
+  padding:11px 14px;border:2px solid var(--border);border-radius:10px;
+  font-family:'Outfit',sans-serif;font-size:0.95rem;background:var(--bg);
+  color:var(--text);transition:all 0.2s;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(29,211,176,0.1)}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 22px;
+  border-radius:10px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;
+  font-size:0.9rem;font-weight:600;transition:all 0.2s;position:relative;overflow:hidden
+}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--success));color:#fff;box-shadow:0 4px 14px var(--shadow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--shadow)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#c73059;transform:translateY(-2px)}
+.btn-warn{background:var(--warning);color:#fff}
+.btn-outline{background:transparent;border:2px solid var(--teal);color:var(--teal-d)}
+.btn-outline:hover{background:var(--teal-xl)}
+.btn-sm{padding:6px 12px;font-size:0.78rem;border-radius:7px;gap:4px}
+
+/* ── CHARTS (CSS bar charts) ── */
+.chart-wrap{padding:8px 0}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.bar-label{font-size:0.8rem;color:var(--muted);width:120px;flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:26px;background:var(--teal-xl);border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:10px;font-size:0.75rem;font-weight:600;color:#fff;transition:width 0.6s ease}
+.bar-val{font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted);width:80px;flex-shrink:0}
+
+/* Monthly chart */
+.month-chart{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:end;height:160px;padding-bottom:8px}
+.month-col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.month-exp{width:100%;background:var(--teal-l);border-radius:4px 4px 0 0;transition:height 0.6s ease}
+.month-act{width:100%;background:var(--teal);border-radius:4px 4px 0 0;transition:height 0.6s ease}
+.month-name{font-size:0.65rem;color:var(--muted);font-weight:600;text-transform:uppercase;margin-top:4px}
+.chart-legend{display:flex;gap:16px;margin-bottom:12px;font-size:0.8rem}
+.legend-dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+
+/* ── INCOME STATEMENT ── */
+.is-row{display:flex;justify-content:space-between;padding:10px 16px;border-radius:8px;font-size:0.9rem}
+.is-row:nth-child(even){background:var(--teal-xl)}
+.is-section{font-weight:700;color:var(--teal-dd);background:var(--border)!important;border-radius:8px;margin:8px 0}
+.is-total{font-weight:700;color:var(--text);border-top:2px solid var(--border);margin-top:4px;padding-top:12px}
+.is-val{font-family:'DM Mono',monospace;font-weight:600}
+.is-var-pos{color:var(--success)}
+.is-var-neg{color:var(--danger)}
+
+/* ── MONITORING ALERTS ── */
+.alert{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-radius:12px;margin-bottom:12px;font-size:0.88rem}
+.alert-icon{font-size:1.2rem;flex-shrink:0;margin-top:1px}
+.alert-ok{background:var(--success-l);border-left:4px solid var(--success)}
+.alert-warn{background:var(--warning-l);border-left:4px solid var(--warning)}
+.alert-danger{background:var(--danger-l);border-left:4px solid var(--danger)}
+.alert strong{font-weight:700;display:block;margin-bottom:2px}
+
+/* ── DISTRIBUTION PANEL ── */
+.dist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+.dist-card{background:var(--teal-xl);border-radius:10px;padding:14px;text-align:center;border:1px solid var(--border)}
+.dist-val{font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:500;color:var(--teal-dd)}
+.dist-label{font-size:0.75rem;color:var(--muted);margin-top:4px}
+
+/* ── TOAST ── */
+.toast-area{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:340px}
+.toast{
+  background:var(--teal-dd);color:#fff;padding:14px 18px;border-radius:12px;
+  font-size:0.88rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.2);
+  animation:toastIn 0.3s ease;display:flex;align-items:center;gap:10px
+}
+.toast.error{background:var(--danger)}
+.toast.warn{background:var(--warning);color:var(--text)}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(13,59,59,0.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal{background:#fff;border-radius:20px;padding:32px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.25);animation:modalIn 0.3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
+.modal h3{font-size:1.3rem;font-weight:700;margin-bottom:20px;color:var(--text)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--teal-xl)}
+::-webkit-scrollbar-thumb{background:var(--teal-l);border-radius:4px}
+
+/* Responsive */
+@media(max-width:900px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .header{padding:20px}
+  .header h1{font-size:1.5rem}
+}
+@media(max-width:600px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .tabs{gap:6px}
+  .tab{padding:8px 14px;font-size:0.82rem}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <h1>KHULULEKA</h1>
+      <p>Parametric Micro-Insurance · Portfolio Monitoring Panel · 2026</p>
+    </div>
+    <div class="header-meta">
+      <div class="save-indicator">
+        <div class="save-dot"></div>
+        <span id="saveStatus">Auto-saved</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showPane('dashboard',this)">📊 Dashboard</button>
+    <button class="tab" onclick="showPane('policies',this)">📋 Policy Register</button>
+    <button class="tab" onclick="showPane('claims',this)">⚡ Claims</button>
+    <button class="tab" onclick="showPane('geographic',this)">🗺️ Geographic</button>
+    <button class="tab" onclick="showPane('income',this)">💼 Income Statement</button>
+    <button class="tab" onclick="showPane('monitoring',this)">🔍 Monitoring</button>
+    <button class="tab" onclick="showPane('add-policy',this)">➕ Add Policy</button>
+    <button class="tab" onclick="showPane('add-claim',this)">💰 Add Claim Event</button>
+  </div>
+
+  <!-- ══════════════════ DASHBOARD ══════════════════ -->
+  <div id="pane-dashboard" class="pane active">
+
+    <!-- KPIs -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Monthly experience card -->
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Monthly Expected vs Actual Experience (2026)</div>
+
+        <!-- Section 1: Premium -->
+        <div style="margin-bottom:6px">
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);margin-bottom:6px">
+            Premium Income (R)
+          </div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:var(--teal-l)"></span>Expected</span>
+            <span><span class="legend-dot" style="background:var(--teal)"></span>Actual</span>
+          </div>
+          <div class="month-chart" id="premiumChart" style="height:100px"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);margin:12px 0"></div>
+
+        <!-- Section 2: Claims -->
+        <div style="margin-bottom:6px">
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);margin-bottom:6px">
+            Claims Paid (R)
+          </div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:rgba(239,71,111,0.3)"></span>Expected</span>
+            <span><span class="legend-dot" style="background:var(--danger)"></span>Actual</span>
+          </div>
+          <div class="month-chart" id="monthChart" style="height:100px"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);margin:12px 0"></div>
+
+        <!-- Section 3: Monthly Loss Ratio line -->
+        <div>
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);margin-bottom:8px">
+            Monthly Loss Ratio vs 50% Target
+          </div>
+          <div id="lrMiniChart"></div>
+        </div>
+
+        <!-- Summary row -->
+        <div id="monthSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Poisson Claim Distribution</div>
+        <div id="poissonPanel"></div>
+      </div>
+    </div>
+
+    <!-- Geographic exposure bar chart -->
+    <div class="card">
+      <div class="card-title">Exposure by Province</div>
+      <div id="provinceChart"></div>
+    </div>
+
+    <!-- Monitoring alerts -->
+    <div class="card">
+      <div class="card-title">Experience Monitoring Alerts</div>
+      <div id="monitorAlerts"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════ POLICIES ══════════════════ -->
+  <div id="pane-policies" class="pane">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div class="card-title" style="margin:0">Policy Register</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input id="policySearch" placeholder="Search name / area / ID…" style="width:240px;padding:8px 12px">
+          <select id="policyFilter" onchange="renderPolicyTable()">
+            <option value="All">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Lapsed">Lapsed</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Policy ID</th><th>Policyholder</th><th>Area</th><th>Province</th>
+            <th>Status</th><th>Issue Date</th><th>Monthly Premium</th>
+            <th>Exp. Annual Claims</th><th>Cumulative Claims</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="policyTableBody"></tbody>
+        </table>
+      </div>
+      <div id="policyPagination" style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ CLAIMS ══════════════════ -->
+  <div id="pane-claims" class="pane">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div class="card-title" style="margin:0">Claims Register</div>
+        <input id="claimSearch" placeholder="Search claim / area / peril…" style="width:260px;padding:8px 12px">
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Claim ID</th><th>Date</th><th>Area</th><th>Province</th>
+            <th>Peril</th><th>Tier</th><th>Policies Affected</th>
+            <th>Amount per Policy</th><th>Total Payout</th><th>Station</th>
+          </tr></thead>
+          <tbody id="claimTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ GEOGRAPHIC ══════════════════ -->
+  <div id="pane-geographic" class="pane">
+    <div class="grid2" style="margin-bottom:20px">
+      <div class="card" style="margin:0">
+        <div class="card-title">Active Policies by Area</div>
+        <div id="geoBarChart"></div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="card-title">Risk Concentration</div>
+        <div id="riskConcentration"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Geographic Exposure Detail</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Area</th><th>Key</th><th>Province</th>
+            <th>Active Policies</th><th>% Portfolio</th>
+            <th>Monthly Premium</th><th>Exp. Annual Claims</th>
+            <th>Claims Events</th><th>Cumulative Paid</th>
+            <th>Flood Risk</th><th>Heat Risk</th>
+          </tr></thead>
+          <tbody id="geoTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ INCOME STATEMENT ══════════════════ -->
+  <div id="pane-income" class="pane">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">YTD Income Statement (2026)</div>
+        <div id="incomeStatement"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Key Ratios vs Target</div>
+        <div id="ratioPanel"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">10-Year Projection Summary (from Pricing Model)</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Year</th><th>Policies</th><th>Gross Premium (R)</th>
+            <th>Expected Claims (R)</th><th>Expenses (R)</th>
+            <th>Net Profit (R)</th><th>Loss Ratio</th><th>Combined Ratio</th>
+          </tr></thead>
+          <tbody id="projTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ MONITORING ══════════════════ -->
+  <div id="pane-monitoring" class="pane">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">ILO Monitoring Framework — Metrics</div>
+        <div id="iloMetrics"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Annual Repricing Checklist (ILO s3.2)</div>
+        <div id="repricingChecklist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ ADD POLICY ══════════════════ -->
+  <div id="pane-add-policy" class="pane">
+    <div class="card" style="max-width:860px">
+      <div class="card-title">Add New Policyholder</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Policyholder Name *</label><input id="f-name" placeholder="Full name"></div>
+        <div class="form-group"><label>Settlement / Area *</label>
+          <select id="f-area"><option value="">Select area…</option></select>
+        </div>
+        <div class="form-group"><label>Age *</label><input id="f-age" type="number" min="18" max="99" placeholder="e.g. 34"></div>
+        <div class="form-group"><label>Sex *</label>
+          <select id="f-sex"><option value="">Select…</option><option>Male</option><option>Female</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Home Language</label>
+          <select id="f-lang">
+            <option>isiZulu</option><option>isiXhosa</option><option>Afrikaans</option>
+            <option>Sepedi</option><option>Setswana</option><option>English</option>
+            <option>Sesotho</option><option>Xitsonga</option><option>siSwati</option>
+            <option>Tshivenda</option><option>isiNdebele</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Payment Method</label>
+          <select id="f-pay">
+            <option>MTN MoMo</option><option>Vodacom M-Pesa</option>
+            <option>Bank Account</option><option>Cash</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Purchase Channel</label>
+          <select id="f-chan">
+            <option>Local Vendor</option><option>Mobile App</option>
+            <option>USSD</option><option>Agent</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Issue Date *</label><input id="f-date" type="date" value="2026-01-01"></div>
+      </div>
+      <div style="margin-top:8px;padding:12px 16px;background:var(--teal-xl);border-radius:10px;font-size:0.85rem;color:var(--muted)">
+        Monthly Premium: <strong style="color:var(--teal-dd)">R100.00</strong> &nbsp;|&nbsp;
+        Annual Premium: <strong style="color:var(--teal-dd)">R1,200.00</strong> &nbsp;|&nbsp;
+        Exp. Annual Claims: <strong style="color:var(--teal-dd)">R600.00</strong> &nbsp;|&nbsp;
+        Implied Loss Ratio: <strong style="color:var(--teal-dd)">50%</strong>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="addPolicy()">➕ Add Policyholder</button>
+        <button class="btn btn-outline" onclick="clearPolicyForm()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ ADD CLAIM ══════════════════ -->
+  <div id="pane-add-claim" class="pane">
+    <div class="card" style="max-width:860px">
+      <div class="card-title">Add Parametric Claim Event</div>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:20px">
+        Parametric: select the affected geographic area and tier — claims are automatically applied to <em>all active policyholders</em> in that area. No individual assessment needed.
+      </p>
+      <div class="form-grid">
+        <div class="form-group"><label>Affected Area *</label>
+          <select id="c-area"><option value="">Select area…</option></select>
+        </div>
+        <div class="form-group"><label>Event Date *</label><input id="c-date" type="date" value="2026-01-01"></div>
+        <div class="form-group"><label>Peril *</label>
+          <select id="c-peril" onchange="updateTierSelect()">
+            <option value="">Select…</option>
+            <option value="Flood">🌊 Flood</option>
+            <option value="Heat">🌡️ Heat</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Tier *</label>
+          <select id="c-tier" disabled><option value="">Select peril first…</option></select>
+        </div>
+        <div class="form-group"><label>Weather Station</label><input id="c-station" placeholder="e.g. OR Tambo AWS"></div>
+        <div class="form-group"><label>Rainfall (mm) / Max Temp (°C)</label><input id="c-measure" type="number" placeholder="e.g. 87.5"></div>
+      </div>
+      <div id="claimPreview" style="margin-top:12px;padding:14px 18px;background:var(--teal-xl);border-radius:10px;font-size:0.88rem;display:none"></div>
+      <div style="margin-top:16px;display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="addClaimEvent()">⚡ Record Claim Event</button>
+        <button class="btn btn-outline" onclick="clearClaimForm()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Toast area -->
+<div class="toast-area" id="toastArea"></div>
+
+<!-- Delete / Status modal -->
+<div class="modal-bg" id="modal" style="display:none">
+  <div class="modal">
+    <h3 id="modalTitle">Confirm Action</h3>
+    <p id="modalBody" style="color:var(--muted);font-size:0.9rem;line-height:1.6"></p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// DATA & CONSTANTS
+// ════════════════════════════════════════
+const MONTHLY_PREMIUM = 100.00;   // Gross premium per policy per month (R100 cap)
+const ANNUAL_PREMIUM  = 1200.00;  // 12 × R100
+const EXP_ANNUAL_CLM  = 600.00;   // 50% loss ratio × R1,200
+const LOSS_RATIO_TGT  = 0.50;
+const LOSS_RATIO_WARN = 0.55;
+const LOSS_RATIO_TRIG = 0.65;
+const GP_MONTHLY      = 100.00;   // gross premium from pricing model
+
+// Poisson lambdas from pricing model (Sheet 1. Assumptions)
+const LAMBDA = {
+  floodT1: 1.203972804,   // P≥50mm
+  floodT2: 0.105360516,   // P≥100mm
+  floodT3: 0.015113638,   // P≥150mm
+  heatT1:  0.356674944,   // P≥35°C/3d
+  heatT2:  0.083381609    // P≥38°C/3d
+};
+
+const BENEFIT = { F1:500, F2:1500, F3:2500, H1:500, H2:1000 };
+
+const AREAS = [
+  {name:'Cato Manor',key:'CM',province:'KZN',flood:'High', heat:'Medium'},
+  {name:'Umlazi',    key:'UM',province:'KZN',flood:'High', heat:'Medium'},
+  {name:'KwaMashu',  key:'KM',province:'KZN',flood:'High', heat:'Medium'},
+  {name:'Inanda',    key:'ID',province:'KZN',flood:'High', heat:'Medium'},
+  {name:'Durban North',key:'DN',province:'KZN',flood:'Medium',heat:'Medium'},
+  {name:'Lamontville',key:'LV',province:'KZN',flood:'High', heat:'Low'},
+  {name:'Pinetown',  key:'PT',province:'KZN',flood:'Medium',heat:'Low'},
+  {name:'Chatsworth',key:'CW',province:'KZN',flood:'Medium',heat:'Low'},
+  {name:'Phoenix',   key:'PX',province:'KZN',flood:'High', heat:'Low'},
+  {name:'Ntuzuma',   key:'NZ',province:'KZN',flood:'High', heat:'Low'},
+  {name:'Alexandra', key:'AL',province:'GP', flood:'Low',  heat:'High'},
+  {name:'Soweto',    key:'SW',province:'GP', flood:'Low',  heat:'High'},
+  {name:'Tembisa',   key:'TB',province:'GP', flood:'Low',  heat:'High'},
+  {name:'Orange Farm',key:'OF',province:'GP',flood:'Low',  heat:'High'},
+  {name:'Diepsloot', key:'DS',province:'GP', flood:'Low',  heat:'High'},
+  {name:'Ivory Park',key:'IP',province:'GP', flood:'Low',  heat:'Medium'},
+  {name:'Khayelitsha',key:'KY',province:'WC',flood:'Medium',heat:'Low'},
+  {name:'Mitchells Plain',key:'MP',province:'WC',flood:'Medium',heat:'Low'},
+  {name:'Delft',     key:'DF',province:'WC', flood:'Medium',heat:'Low'},
+  {name:'Gugulethu', key:'GG',province:'WC', flood:'Medium',heat:'Low'},
+  {name:'Mdantsane', key:'MD',province:'EC', flood:'Medium',heat:'Medium'},
+  {name:'Duncan Village',key:'DV',province:'EC',flood:'Medium',heat:'Low'},
+  {name:'Galeshewe', key:'GL',province:'NC', flood:'Low',  heat:'High'},
+  {name:'Paballelo', key:'PB',province:'NC', flood:'Low',  heat:'High'},
+  {name:'KaNyamazane',key:'KN',province:'MP',flood:'Medium',heat:'High'},
+  {name:'Matsulu',   key:'MT',province:'MP', flood:'Medium',heat:'Medium'},
+  {name:'Seshego',   key:'SH',province:'LP', flood:'Low',  heat:'High'},
+  {name:'Mankweng',  key:'MW',province:'LP', flood:'Low',  heat:'High'},
+  {name:'Jouberton', key:'JB',province:'NW', flood:'Low',  heat:'High'},
+  {name:'Ikageng',   key:'IK',province:'NW', flood:'Low',  heat:'Medium'}
+];
+
+// 10-year projection from pricing model
+const PROJECTION = [
+  {yr:'2026',pol:17000,gp:20214513,claims:11117982,expenses:5053628,ri:3032177,profit:1010726,lr:0.550,cr:0.950},
+  {yr:'2027',pol:18700,gp:22903043,claims:12229780,expenses:5897534,ri:3435456,profit:1340273,lr:0.534,cr:0.941},
+  {yr:'2028',pol:20570,gp:25949147,claims:13452758,expenses:6882363,ri:3892372,profit:1721655,lr:0.518,cr:0.934},
+  {yr:'2029',pol:22627,gp:29400384,claims:14798034,expenses:8031648,ri:4410058,profit:2160644,lr:0.503,cr:0.927},
+  {yr:'2030',pol:24890,gp:33311037,claims:16278034,expenses:9372966,ri:4996656,profit:2663381,lr:0.489,cr:0.920},
+  {yr:'2031',pol:26881,gp:37054922,claims:17580145,expenses:10739202,ri:5558238,profit:3177335,lr:0.474,cr:0.914},
+  {yr:'2032',pol:29031,gp:41219213,claims:18986243,expenses:12304474,ri:6182882,profit:3745614,lr:0.461,cr:0.909},
+];
+
+// Diverse SA names pool
+const NAMES_POOL = [
+  'Sipho Dlamini','Lindiwe Nkosi','Thabo Mokoena','Zanele Mthembu','Bongani Zulu',
+  'Nomsa Radebe','Mandla Khumalo','Nokuthula Sithole','Sifiso Ndlovu','Thandi Mkhize',
+  'Mpho Motsepe','Dineo Molefe','Lerato Mogale','Tebogo Moshe','Kagiso Setshedi',
+  'Ayanda Cele','Nompumelelo Ntuli','Sibusiso Vilakazi','Precious Mahlangu','Tshepo Mokoena',
+  'Xolani Ngcobo','Olwethu Booi','Noluthando Mfeka','Sandile Mbatha','Lungelo Majola',
+  'Hazel Adams','Fadheelah Davids','Amelia Swartz','Ronel Pieterse','Christo van der Berg',
+  'Zinhle Shabalala','Nkosi Buthelezi','Philile Hadebe','Ntokozo Zwane','Gugu Hlongwane',
+  'Constance Dhlamini','Rosina Mhlongo','Emily Thobela','Sarah Mabunda','Grace Xaba',
+  'Tumelo Seabi','Modise Tlhagale','Babalwa Mgijima','Nosipho Mzozoyana','Mthokozisi Mncwango',
+  'Salome Vilakazi','Refiloe Molapo','Katlego Dikgale','Masego Phiri','Bontle Ramosedi',
+  'Nonhlanhla Xulu','Siphamandla Mthiyane','Qiniso Majozi','Nhlanhla Dladla','Khanyisile Ndaba',
+  'Ntombizodwa Mnguni','Sphiwe Ngema','Buhle Msweli','Lungile Ntanzi','Zamani Mbhele',
+  'Fatima Osman','Zubeda Joosub','Rashida Khan','Nuraan Isaacs','Shaheena Abrahams',
+  'Ntombi Gumede','Lethiwe Mzila','Buyani Mthethwa','Nokukhanya Mncwabe','Phindile Mdlalose',
+  'Abigail Moloi','Josephine Tshabalala','Martha Mabena','Doris Mohlala','Agnes Selepe',
+  'Jabu Mthembe','Patience Mahlangu','Lucky Sithole','Fortune Moyo','Blessing Ncube',
+  'Rethabile Nkwe','Dimakatso Molefe','Khabonina Motaung','Sello Matlole','Pontsho Segole',
+  'Nomalanga Mthembu','Siyanda Gumede','Nhlanhlayethu Buthelezi','Mlungisi Zondi','Thandeka Hadebe',
+  'Nakedi Ribeiro','Mosima Tau','Mpumi Dlamin','Nozipho Mkhwanazi','Simangele Zwane',
+  'Lungisa Maqhubela','Bulelwa Jokazi','Nomathemba Booi','Siyabonga Ngesi','Aviwe Matiwane'
+];
+
+// ════════════════════════════════════════
+// STORAGE: localStorage persistence
+// ════════════════════════════════════════
+function saveData() {
+  localStorage.setItem('khul_policies', JSON.stringify(policies));
+  localStorage.setItem('khul_claims',   JSON.stringify(claims));
+  localStorage.setItem('khul_lapses',   JSON.stringify(lapses));
+  document.getElementById('saveStatus').textContent = 'Saved ' + new Date().toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'});
+}
+
+function loadData() {
+  const p = localStorage.getItem('khul_policies');
+  const c = localStorage.getItem('khul_claims');
+  const l = localStorage.getItem('khul_lapses');
+  if (p && c) {
+    // All three datasets exist — load them all
+    policies = JSON.parse(p);
+    claims   = JSON.parse(c);
+    lapses   = l ? JSON.parse(l) : [];
+    return;
+  }
+  // First load or missing claims — generate fresh seed data
+  policies = []; claims = []; lapses = [];
+  generateSeedData();
+}
+
+// ════════════════════════════════════════
+// SEED DATA GENERATION
+// ════════════════════════════════════════
+let policies = [], claims = [], lapses = [];
+
+function poissonSample(lambda) {
+  // Knuth algorithm for Poisson random variate
+  let L = Math.exp(-lambda), k = 0, p = 1;
+  do { k++; p *= Math.random(); } while (p > L);
+  return k - 1;
+}
+
+function generateSeedData() {
+  let policyId = 1;
+  const months = ['2026-01','2026-02','2026-03','2026-04','2026-05',
+                  '2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
+
+  // Distribute ~2370 policies across areas (approx from Excel)
+  const areaCounts = [161,145,136,131,116,92,84,91,98,61,88,115,93,80,87,69,71,72,61,54,64,56,37,39,47,29,53,41,56,43];
+
+  let nameIdx = 0;
+  AREAS.forEach((area, ai) => {
+    const count = areaCounts[ai] || 50;
+    for (let i = 0; i < count; i++) {
+      const issueMonth = months[Math.floor(Math.random() * 6)]; // Jan-Jun 2026
+      const day = String(Math.floor(Math.random() * 28) + 1).padStart(2,'0');
+      policies.push({
+        id: `KH-2026-${String(policyId).padStart(4,'0')}`,
+        name: NAMES_POOL[nameIdx % NAMES_POOL.length],
+        area: area.key,
+        areaName: area.name,
+        province: area.province,
+        status: 'Active',
+        issueDate: `${issueMonth}-${day}`,
+        monthlyPremium: MONTHLY_PREMIUM,
+        annualPremium: ANNUAL_PREMIUM,
+        expAnnualClaims: EXP_ANNUAL_CLM,
+        cumClaims: 0,
+        age: Math.floor(Math.random() * 55) + 20,
+        sex: Math.random() > 0.48 ? 'Female' : 'Male',
+        language: ['isiZulu','isiXhosa','Afrikaans','Sesotho','Setswana','Sepedi','English'][Math.floor(Math.random()*7)],
+        payment: ['MTN MoMo','Bank Account','Vodacom M-Pesa','Cash'][Math.floor(Math.random()*4)],
+        channel: ['Local Vendor','Agent','USSD','Mobile App'][Math.floor(Math.random()*4)]
+      });
+      policyId++;
+      nameIdx++;
+    }
+  });
+
+  // Lapse ~130 policies (5.5%)
+  const lapseReasons = ['Affordability','Relocated','Dissatisfied','Found alternative','Death in family','No longer needed'];
+  const lapseCount = 130;
+  for (let i = 0; i < lapseCount; i++) {
+    const policy = policies[i * 18];
+    if (!policy) break;
+    policy.status = 'Lapsed';
+    const lapseMonth = months[Math.floor(Math.random() * 11) + 1];
+    const lapseDay = String(Math.floor(Math.random()*28)+1).padStart(2,'0');
+    const lapseDate = `${lapseMonth}-${lapseDay}`;
+    const issueDate = new Date(policy.issueDate);
+    const lapseDateObj = new Date(lapseDate);
+    const tenure = Math.max(0, Math.floor((lapseDateObj - issueDate)/(1000*60*60*24*30)));
+    lapses.push({
+      policyId: policy.id, name: policy.name, area: policy.area,
+      areaName: policy.areaName, province: policy.province,
+      lapseDate, reason: lapseReasons[Math.floor(Math.random()*lapseReasons.length)],
+      tenure
+    });
+  }
+
+  // Generate claims using Poisson distribution
+  // Geographic coverage factor 0.65 (from pricing model Sheet 1)
+  // No additional experience haircut — targets ~50% loss ratio at pricing assumptions
+  let claimId = 1;
+  const tierConfig = [
+    {key:'F1',peril:'Flood',tier:'Tier 1',lambda:LAMBDA.floodT1/12,benefit:BENEFIT.F1,cond:'≥50mm/24h'},
+    {key:'F2',peril:'Flood',tier:'Tier 2',lambda:LAMBDA.floodT2/12,benefit:BENEFIT.F2,cond:'≥100mm/24h'},
+    {key:'F3',peril:'Flood',tier:'Tier 3',lambda:LAMBDA.floodT3/12,benefit:BENEFIT.F3,cond:'≥150mm/24h'},
+    {key:'H1',peril:'Heat', tier:'Tier 1',lambda:LAMBDA.heatT1/12, benefit:BENEFIT.H1,cond:'≥35°C/3d'},
+    {key:'H2',peril:'Heat', tier:'Tier 2',lambda:LAMBDA.heatT2/12, benefit:BENEFIT.H2,cond:'≥38°C/3d'},
+  ];
+
+  const stations = ['OR Tambo AWS','Durban Harbour AWS','Johannesburg WBHO AWS','Cape Town WBHO AWS','Port Elizabeth AWS','Bloemfontein AWS'];
+
+  months.forEach((month, mi) => {
+    AREAS.forEach(area => {
+      tierConfig.forEach(tc => {
+        // Geographic coverage factor 0.65 from pricing model (basis risk adjustment)
+        const adjLambda = tc.lambda * 0.65;
+        const events = poissonSample(adjLambda);
+        // Caps per product design: max 2 flood/month, max 1 heat/rolling-7-day
+        const cappedEvents = tc.peril === 'Flood' ? Math.min(events, 2) : Math.min(events, 1);
+        for (let e = 0; e < cappedEvents; e++) {
+          const affectedPolicies = policies.filter(p => p.area === area.key && p.status === 'Active');
+          if (affectedPolicies.length === 0) continue;
+          const day = String(Math.floor(Math.random()*28)+1).padStart(2,'0');
+          const totalPayout = tc.benefit * affectedPolicies.length;
+          const station = stations[Math.floor(Math.random()*stations.length)];
+          const rainfall = tc.peril === 'Flood' ? (50 + Math.random()*200).toFixed(1) : null;
+          const temp     = tc.peril === 'Heat'  ? (35 + Math.random()*8).toFixed(1)   : null;
+          claims.push({
+            id: `CL-${String(claimId).padStart(5,'0')}`,
+            date: `${month}-${day}`, month: mi+1,
+            area: area.key, areaName: area.name, province: area.province,
+            peril: tc.peril, tier: tc.tier, tierKey: tc.key,
+            benefit: tc.benefit, policiesAffected: affectedPolicies.length,
+            totalPayout, station,
+            rainfall: rainfall ? parseFloat(rainfall) : null,
+            temp:     temp     ? parseFloat(temp)     : null,
+            condition: tc.cond
+          });
+          affectedPolicies.forEach(p => { p.cumClaims += tc.benefit; });
+          claimId++;
+        }
+      });
+    });
+  });
+
+  saveData();
+}
+
+// ════════════════════════════════════════
+// COMPUTED METRICS
+// ════════════════════════════════════════
+function metrics() {
+  const active  = policies.filter(p => p.status === 'Active');
+  const lapsed  = policies.filter(p => p.status === 'Lapsed');
+  const totalPolicies = policies.length;
+  const monthlyPremiumIncome = active.length * MONTHLY_PREMIUM;
+  const annualPremiumBudget  = active.length * ANNUAL_PREMIUM;
+  const totalClaimsPaid = claims.reduce((s,c) => s + c.totalPayout, 0);
+  const lossRatio = annualPremiumBudget > 0 ? totalClaimsPaid / annualPremiumBudget : 0;
+  const lapseRate = totalPolicies > 0 ? lapsed.length / totalPolicies : 0;
+  const triggerEvents = claims.length;
+
+  // Monthly breakdown
+  const monthly = Array.from({length:12},(_,i)=>({
+    month:i+1, expPremium:0, actPremium:0,
+    expClaims:0, actClaims:0
+  }));
+
+  // Build monthly actuals from claims
+  claims.forEach(c => {
+    if (c.month >= 1 && c.month <= 12) {
+      monthly[c.month-1].actClaims += c.totalPayout;
+    }
+  });
+
+  // Monthly expected — running active count simplified
+  const activePoliciesCount = active.length;
+  monthly.forEach(m => {
+    m.actPremium  = activePoliciesCount * MONTHLY_PREMIUM;
+    m.expPremium  = activePoliciesCount * MONTHLY_PREMIUM;
+    m.expClaims   = activePoliciesCount * MONTHLY_PREMIUM * LOSS_RATIO_TGT;
+  });
+
+  return {active,lapsed,totalPolicies,monthlyPremiumIncome,annualPremiumBudget,
+          totalClaimsPaid,lossRatio,lapseRate,triggerEvents,monthly};
+}
+
+// ════════════════════════════════════════
+// DASHBOARD RENDER
+// ════════════════════════════════════════
+function renderDashboard() {
+  const m = metrics();
+
+  // KPIs
+  const lrClass = m.lossRatio > LOSS_RATIO_TRIG ? 'danger' : m.lossRatio > LOSS_RATIO_WARN ? 'warn' : '';
+  const lapseClass = m.lapseRate > 0.3 ? 'warn' : '';
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Active Policies</div>
+      <div class="kpi-value">${m.active.length.toLocaleString()}</div>
+      <div class="kpi-sub">Target: 17,000 · Lapsed: ${m.lapsed.length}</div></div>
+    <div class="kpi"><div class="kpi-label">Monthly Premium Income</div>
+      <div class="kpi-value">R${fmt(m.monthlyPremiumIncome)}</div>
+      <div class="kpi-sub">@ R100.00/policy/month</div></div>
+    <div class="kpi"><div class="kpi-label">Annual Premium Budget</div>
+      <div class="kpi-value">R${fmt(m.annualPremiumBudget)}</div>
+      <div class="kpi-sub">Gross premium: R${fmt(m.active.length*GP_MONTHLY)}/yr</div></div>
+    <div class="kpi ${lrClass}"><div class="kpi-label">YTD Loss Ratio</div>
+      <div class="kpi-value">${(m.lossRatio*100).toFixed(1)}%</div>
+      <div class="kpi-sub">Target 50% · Reprice if >65%</div></div>
+    <div class="kpi"><div class="kpi-label">Total Claims Paid (YTD)</div>
+      <div class="kpi-value">R${fmt(m.totalClaimsPaid)}</div>
+      <div class="kpi-sub">${m.triggerEvents} trigger events</div></div>
+    <div class="kpi ${lapseClass}"><div class="kpi-label">Lapse Rate</div>
+      <div class="kpi-value">${(m.lapseRate*100).toFixed(1)}%</div>
+      <div class="kpi-sub">Target ≤25% · Warn at 30%</div></div>
+    <div class="kpi"><div class="kpi-label">Exp. Combined Ratio</div>
+      <div class="kpi-value">95.0%</div>
+      <div class="kpi-sub">Claims 50% + Exp 30% + RI 15%</div></div>
+    <div class="kpi"><div class="kpi-label">Trigger Events YTD</div>
+      <div class="kpi-value">${m.triggerEvents}</div>
+      <div class="kpi-sub">Flood + Heat parametric events</div></div>
+  `;
+
+  // Monthly chart
+  renderMonthlyChart(m.monthly);
+
+  // Poisson panel
+  renderPoissonPanel();
+
+  // Province chart
+  renderProvinceChart();
+
+  // Monitoring alerts
+  renderAlerts(m);
+}
+
+function renderMonthlyChart(monthly) {
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const H = 80; // bar height in px
+
+  // ── 1. PREMIUM CHART ──
+  const maxPrem = Math.max(...monthly.map(m => Math.max(m.expPremium, m.actPremium)), 1);
+  let premHtml = '';
+  monthly.forEach((m, i) => {
+    const expH = Math.round((m.expPremium / maxPrem) * H);
+    const actH = Math.round((m.actPremium / maxPrem) * H);
+    premHtml += `<div class="month-col" title="${MONTHS[i]}: Exp R${fmt(m.expPremium)} | Act R${fmt(m.actPremium)}">
+      <div style="display:flex;gap:2px;align-items:flex-end;width:100%;height:${H}px">
+        <div style="height:${expH}px;flex:1;background:var(--teal-l);border-radius:3px 3px 0 0"></div>
+        <div style="height:${actH}px;flex:1;background:var(--teal);border-radius:3px 3px 0 0"></div>
+      </div>
+      <div class="month-name">${MONTHS[i]}</div>
+    </div>`;
+  });
+  const premEl = document.getElementById('premiumChart');
+  if (premEl) premEl.innerHTML = premHtml;
+
+  // ── 2. CLAIMS CHART ──
+  const maxClm = Math.max(...monthly.map(m => Math.max(m.expClaims, m.actClaims)), 1);
+  let clmHtml = '';
+  monthly.forEach((m, i) => {
+    const expH = Math.round((m.expClaims / maxClm) * H);
+    const actH = Math.round((m.actClaims / maxClm) * H);
+    const lr   = m.actPremium > 0 ? (m.actClaims / m.actPremium * 100).toFixed(0) : '0';
+    clmHtml += `<div class="month-col" title="${MONTHS[i]}: Exp R${fmt(m.expClaims)} | Act R${fmt(m.actClaims)} | LR ${lr}%">
+      <div style="display:flex;gap:2px;align-items:flex-end;width:100%;height:${H}px">
+        <div style="height:${expH}px;flex:1;background:rgba(239,71,111,0.25);border-radius:3px 3px 0 0"></div>
+        <div style="height:${actH}px;flex:1;background:var(--danger);border-radius:3px 3px 0 0"></div>
+      </div>
+      <div class="month-name">${MONTHS[i]}</div>
+    </div>`;
+  });
+  document.getElementById('monthChart').innerHTML = clmHtml;
+
+  // ── 3. LOSS RATIO MINI CHART (dot + line) ──
+  const lrVals = monthly.map(m =>
+    m.actPremium > 0 ? (m.actClaims / m.actPremium * 100) : 0
+  );
+  const maxLR = Math.max(...lrVals, 65);
+  const svgW = 100, svgH = 48;
+  const pts = lrVals.map((v, i) => {
+    const x = (i / 11) * (svgW - 8) + 4;
+    const y = svgH - 4 - ((v / maxLR) * (svgH - 12));
+    return `${x},${y}`;
+  }).join(' ');
+  // 50% target line y
+  const targetY = svgH - 4 - ((50 / maxLR) * (svgH - 12));
+  // 65% trigger line y
+  const triggerY = svgH - 4 - ((65 / maxLR) * (svgH - 12));
+
+  let lrSvg = `<svg viewBox="0 0 100 ${svgH}" width="100%" style="overflow:visible">
+    <!-- 65% trigger line -->
+    <line x1="4" y1="${triggerY}" x2="96" y2="${triggerY}" stroke="var(--danger)" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.6"/>
+    <text x="97" y="${triggerY+3}" font-size="4.5" fill="var(--danger)" text-anchor="start">65%</text>
+    <!-- 50% target line -->
+    <line x1="4" y1="${targetY}" x2="96" y2="${targetY}" stroke="var(--success)" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.7"/>
+    <text x="97" y="${targetY+3}" font-size="4.5" fill="var(--success)" text-anchor="start">50%</text>
+    <!-- actual LR line -->
+    <polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="1.5" stroke-linejoin="round"/>`;
+
+  lrVals.forEach((v, i) => {
+    const x = (i / 11) * (svgW - 8) + 4;
+    const y = svgH - 4 - ((v / maxLR) * (svgH - 12));
+    const col = v > 65 ? 'var(--danger)' : v > 55 ? 'var(--warning)' : 'var(--teal)';
+    lrSvg += `<circle cx="${x}" cy="${y}" r="2" fill="${col}">
+      <title>${MONTHS[i]}: LR ${v.toFixed(1)}%</title>
+    </circle>`;
+  });
+  lrSvg += `</svg>`;
+
+  const lrEl = document.getElementById('lrMiniChart');
+  if (lrEl) lrEl.innerHTML = lrSvg;
+
+  // ── 4. SUMMARY STRIP ──
+  const totExpPrem = monthly.reduce((s, m) => s + m.expPremium, 0);
+  const totActClm  = monthly.reduce((s, m) => s + m.actClaims, 0);
+  const totExpClm  = monthly.reduce((s, m) => s + m.expClaims, 0);
+  const ytdLR      = totExpPrem > 0 ? (totActClm / totExpPrem * 100) : 0;
+  const variance   = totActClm - totExpClm;
+  const varColor   = variance > 0 ? 'var(--danger)' : 'var(--success)';
+  const varSign    = variance > 0 ? '+' : '';
+
+  const summaryEl = document.getElementById('monthSummary');
+  if (summaryEl) summaryEl.innerHTML = `
+    <div style="background:var(--teal-xl);border-radius:10px;padding:12px;text-align:center">
+      <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">YTD Premium</div>
+      <div style="font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:600;color:var(--teal-dd)">R${fmt(totExpPrem)}</div>
+    </div>
+    <div style="background:var(--teal-xl);border-radius:10px;padding:12px;text-align:center">
+      <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">YTD Claims Paid</div>
+      <div style="font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:600;color:var(--teal-dd)">R${fmt(totActClm)}</div>
+    </div>
+    <div style="background:var(--teal-xl);border-radius:10px;padding:12px;text-align:center">
+      <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">YTD Loss Ratio</div>
+      <div style="font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:600;color:${ytdLR>65?'var(--danger)':ytdLR>55?'var(--warning)':'var(--success)'}">${ytdLR.toFixed(1)}%</div>
+    </div>
+  `;
+}
+
+function renderPoissonPanel() {
+  const tiers = [
+    {name:'Flood T1 (≥50mm)', λ:LAMBDA.floodT1, benefit:500,  color:'#1dd3b0'},
+    {name:'Flood T2 (≥100mm)',λ:LAMBDA.floodT2, benefit:1500, color:'#17a38a'},
+    {name:'Flood T3 (≥150mm)',λ:LAMBDA.floodT3, benefit:2500, color:'#0d6b5c'},
+    {name:'Heat T1 (≥35°C/3d)',λ:LAMBDA.heatT1, benefit:500,  color:'#fca311'},
+    {name:'Heat T2 (≥38°C/3d)',λ:LAMBDA.heatT2, benefit:1000, color:'#e8a020'},
+  ];
+
+  // Poisson PMF: P(k) = e^{-λ} * λ^k / k!
+  function poissonP(λ, k) {
+    if (k === 0) return Math.exp(-λ);
+    let logP = -λ + k * Math.log(λ);
+    for (let i = 1; i <= k; i++) logP -= Math.log(i);
+    return Math.exp(logP);
+  }
+
+  let html = '<div class="dist-grid">';
+  let floodTotal = 0, heatTotal = 0;
+
+  tiers.forEach(t => {
+    const p0   = poissonP(t.λ, 0);
+    const p1   = poissonP(t.λ, 1);
+    const p2up = Math.max(0, 1 - p0 - p1); // P(≥2) = 1 - P(0) - P(1)
+    const expClaim = t.λ * t.benefit;
+    if (t.name.startsWith('Flood')) floodTotal += expClaim;
+    else heatTotal += expClaim;
+
+    // Small visual bar showing distribution
+    const barW0   = (p0   * 100).toFixed(0);
+    const barW1   = (p1   * 100).toFixed(0);
+    const barW2up = (p2up * 100).toFixed(0);
+
+    html += `<div class="dist-card">
+      <div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">${t.name}</div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;font-family:'DM Mono',monospace">λ = ${t.λ.toFixed(4)} / yr</div>
+      <div style="margin:8px 0 10px;font-size:0.82rem;line-height:1.8">
+        <div style="display:flex;justify-content:space-between">
+          <span>P(0 events)</span><strong>${(p0*100).toFixed(1)}%</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span>P(1 event) </span><strong>${(p1*100).toFixed(1)}%</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span>P(≥2 events)</span><strong>${(p2up*100).toFixed(1)}%</strong>
+        </div>
+      </div>
+      <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:10px;gap:1px">
+        <div style="width:${barW0}%;background:#e0faf3" title="P(0)=${(p0*100).toFixed(1)}%"></div>
+        <div style="width:${barW1}%;background:${t.color};opacity:0.6" title="P(1)=${(p1*100).toFixed(1)}%"></div>
+        <div style="width:${barW2up}%;background:${t.color}" title="P(≥2)=${(p2up*100).toFixed(1)}%"></div>
+      </div>
+      <div class="dist-val" style="color:${t.color}">R${Math.round(expClaim).toLocaleString()}</div>
+      <div class="dist-label">Expected claim / yr</div>
+    </div>`;
+  });
+
+  const floodR = Math.round(floodTotal);
+  const heatR  = Math.round(heatTotal);
+  const baseTotal = floodTotal + heatTotal;
+
+  html += `<div class="dist-card" style="grid-column:1/-1;background:var(--teal-dd);color:#fff;display:block">
+    <div style="font-size:0.72rem;font-weight:700;opacity:0.8;margin-bottom:8px;letter-spacing:0.8px">TOTAL EXPECTED ANNUAL CLAIM (per policy)</div>
+    <div style="font-size:0.82rem;opacity:0.85;margin-bottom:4px">
+      Flood: <strong>R${floodR.toLocaleString()}</strong> + Heat: <strong>R${heatR.toLocaleString()}</strong>
+      = Base R${Math.round(baseTotal).toLocaleString()} × geog factor 0.65 − cap saving R120 = Risk Premium
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:10px 0 6px">
+      <div style="font-size:2rem;font-family:'DM Mono',monospace;font-weight:500">R${EXP_ANNUAL_CLM.toFixed(2)}</div>
+      <div style="font-size:0.85rem;opacity:0.8">/ policy / yr</div>
+    </div>
+    <div style="font-size:0.78rem;opacity:0.75">
+      Implied LR: 50% at GP R${GP_MONTHLY}/month &nbsp;|&nbsp; ILO Guide Formula 1: Risk Premium = λ × Benefit &nbsp;|&nbsp; Security loading 20% + Margin 10%
+    </div>
+  </div>`;
+  html += '</div>';
+  document.getElementById('poissonPanel').innerHTML = html;
+}
+
+function renderProvinceChart() {
+  const provinces = {};
+  policies.filter(p=>p.status==='Active').forEach(p=>{
+    provinces[p.province]=(provinces[p.province]||0)+1;
+  });
+  const total = Object.values(provinces).reduce((a,b)=>a+b,0)||1;
+  const sorted = Object.entries(provinces).sort((a,b)=>b[1]-a[1]);
+  const colors = ['#1dd3b0','#17a38a','#ffd23f','#fca311','#06d6a0','#0d6b5c','#86efdb','#ef476f'];
+
+  // ── SVG Pie Chart ──
+  const cx=160, cy=160, r=130, ri=65; // donut inner radius
+  let startAngle = -Math.PI/2; // start from top
+  let slices = '';
+  let tooltipData = [];
+
+  sorted.forEach(([prov,count],i)=>{
+    const pct = count/total;
+    const angle = pct * 2 * Math.PI;
+    const endAngle = startAngle + angle;
+    const x1=cx+r*Math.cos(startAngle), y1=cy+r*Math.sin(startAngle);
+    const x2=cx+r*Math.cos(endAngle),   y2=cy+r*Math.sin(endAngle);
+    const xi1=cx+ri*Math.cos(startAngle),yi1=cy+ri*Math.sin(startAngle);
+    const xi2=cx+ri*Math.cos(endAngle),  yi2=cy+ri*Math.sin(endAngle);
+    const largeArc = angle > Math.PI ? 1 : 0;
+    const mid = startAngle + angle/2;
+    const lx=cx+(r+20)*Math.cos(mid), ly=cy+(r+20)*Math.sin(mid);
+    const color = colors[i%colors.length];
+
+    slices += `<path d="M${xi1},${yi1} L${x1},${y1} A${r},${r} 0 ${largeArc},1 ${x2},${y2} L${xi2},${yi2} A${ri},${ri} 0 ${largeArc},0 ${xi1},${yi1} Z"
+      fill="${color}" stroke="white" stroke-width="2" opacity="0.92"
+      onmouseover="this.style.opacity='1';this.style.transform='scale(1.03)';this.style.transformOrigin='${cx}px ${cy}px'"
+      onmouseout="this.style.opacity='0.92';this.style.transform='scale(1)'"
+      style="cursor:pointer;transition:all 0.2s">
+      <title>${prov}: ${count.toLocaleString()} policies (${(pct*100).toFixed(1)}%)</title>
+    </path>`;
+
+    // label lines for slices > 4%
+    if (pct > 0.04) {
+      const lx1=cx+(r+6)*Math.cos(mid),  ly1=cy+(r+6)*Math.sin(mid);
+      const lx2=cx+(r+18)*Math.cos(mid), ly2=cy+(r+18)*Math.sin(mid);
+      const anchor = Math.cos(mid)>0?'start':'end';
+      slices += `<line x1="${lx1}" y1="${ly1}" x2="${lx2}" y2="${ly2}" stroke="${color}" stroke-width="1.5"/>
+        <text x="${lx2+(Math.cos(mid)>0?4:-4)}" y="${ly2+4}" font-size="11" font-weight="700" fill="${color}" text-anchor="${anchor}" font-family="Outfit,sans-serif">${prov} ${(pct*100).toFixed(1)}%</text>`;
+    }
+    startAngle = endAngle;
+  });
+
+  // Centre label
+  slices += `<text x="${cx}" y="${cy-12}" text-anchor="middle" font-size="28" font-weight="800" fill="#0d6b5c" font-family="DM Mono,monospace">${total.toLocaleString()}</text>
+    <text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="11" fill="#4a7c7c" font-weight="600" font-family="Outfit,sans-serif">ACTIVE</text>
+    <text x="${cx}" y="${cy+27}" text-anchor="middle" font-size="11" fill="#4a7c7c" font-weight="600" font-family="Outfit,sans-serif">POLICIES</text>`;
+
+  const svgHtml = `<svg viewBox="0 0 320 320" width="100%" style="max-width:360px;display:block;margin:0 auto">${slices}</svg>`;
+
+  // Legend
+  let legend = '<div style="display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:12px">';
+  sorted.forEach(([prov,count],i)=>{
+    legend += `<div style="display:flex;align-items:center;gap:5px;font-size:0.8rem">
+      <span style="width:10px;height:10px;border-radius:3px;background:${colors[i%colors.length]};flex-shrink:0;display:inline-block"></span>
+      <span style="font-weight:600;color:var(--teal-dd)">${prov}</span>
+      <span style="color:var(--muted)">${(count/total*100).toFixed(1)}% · ${count.toLocaleString()}</span>
+    </div>`;
+  });
+  legend += '</div>';
+
+  document.getElementById('provinceChart').innerHTML = svgHtml + legend;
+}
+
+function renderAlerts(m) {
+  const alerts = [];
+  const lr = m.lossRatio;
+
+  if (lr > LOSS_RATIO_TRIG)
+    alerts.push({type:'danger',icon:'🚨',title:`REPRICING TRIGGER: Loss Ratio ${(lr*100).toFixed(1)}% exceeds 65%`,body:'Initiate full repricing review per ILO Guide s3.2. Update Poisson λ estimates with latest SAWS data. Submit revised premium to FSCA if change >10%.'});
+  else if (lr > LOSS_RATIO_WARN)
+    alerts.push({type:'warn',icon:'⚠️',title:`WARNING: Loss Ratio ${(lr*100).toFixed(1)}% exceeds 55% target`,body:'Monitor closely. If LR exceeds 65% for 3 consecutive months, initiate repricing review.'});
+  else
+    alerts.push({type:'ok',icon:'✅',title:`Loss Ratio ${(lr*100).toFixed(1)}% — Within Target Range`,body:'Portfolio experiencing claims within pricing assumptions. No immediate action required.'});
+
+  if (m.lapseRate > 0.3)
+    alerts.push({type:'warn',icon:'⚠️',title:`Lapse Rate ${(m.lapseRate*100).toFixed(1)}% — Approaching Trigger`,body:'ILO Guide s9.1: High lapse rate deteriorates expense ratio. Investigate retention issues. 40% trigger requires product review.'});
+  else
+    alerts.push({type:'ok',icon:'✅',title:`Lapse Rate ${(m.lapseRate*100).toFixed(1)}% — Acceptable`,body:'Retention within target. Continue monitoring monthly cohort renewals.'});
+
+  const t3Events = claims.filter(c=>c.tierKey==='F3').length;
+  if (t3Events > 2)
+    alerts.push({type:'danger',icon:'🌊',title:`${t3Events} Tier 3 Extreme Flood Events — Reinsurance Review Required`,body:'Tier 3 events (≥150mm/24h) at R2,500/policy represent maximum flood exposure. Notify XL reinsurer and check aggregate limits.'});
+  else if (t3Events > 0)
+    alerts.push({type:'warn',icon:'🌊',title:`${t3Events} Tier 3 Flood Event(s) — Under Review`,body:'Notify reinsurer. Verify SAWS station data confirms trigger threshold met.'});
+  else
+    alerts.push({type:'ok',icon:'🌊',title:'No Tier 3 Extreme Flood Events YTD',body:'Extreme flood exposure within expected range (λ=0.015/yr, P=1.5%).'});
+
+  const h2Events = claims.filter(c=>c.tierKey==='H2').length;
+  if (h2Events > 2)
+    alerts.push({type:'warn',icon:'🌡️',title:`${h2Events} Tier 2 Heat Events — Climate Trend Check`,body:'Multiple severe heat events may signal acceleration of climate trend. Consider updating heat λ assumptions. ILO Guide s7.2: reassess climate loading.'});
+  else
+    alerts.push({type:'ok',icon:'🌡️',title:`${h2Events} Tier 2 Heat Event(s) — Within Expected Range`,body:'Heat trigger frequency consistent with λ=0.083/yr assumption (P=8%).'});
+
+  // Policy count vs target
+  if (m.active.length < 12000)
+    alerts.push({type:'danger',icon:'📉',title:`Active Policies ${m.active.length.toLocaleString()} — Below Sustainability Threshold`,body:'Below 12,000 policies, expense ratio becomes unsustainable. ILO Guide s9: volume drives expense ratio. Immediate distribution and retention review required.'});
+  else if (m.active.length < 15000)
+    alerts.push({type:'warn',icon:'📉',title:`Active Policies ${m.active.length.toLocaleString()} — Below Warning Threshold`,body:'Target 17,000. Investigate distribution and retention improvement.'});
+  else
+    alerts.push({type:'ok',icon:'📈',title:`Active Policies ${m.active.length.toLocaleString()} — On Target`,body:'Portfolio volume supports sustainable expense ratio.'});
+
+  document.getElementById('monitorAlerts').innerHTML = alerts.map(a=>
+    `<div class="alert alert-${a.type}">
+      <div class="alert-icon">${a.icon}</div>
+      <div><strong>${a.title}</strong>${a.body}</div>
+    </div>`
+  ).join('');
+}
+
+// ════════════════════════════════════════
+// POLICY TABLE
+// ════════════════════════════════════════
+let policyPage = 1;
+const PAGE_SIZE = 50;
+
+function renderPolicyTable() {
+  const search  = (document.getElementById('policySearch')?.value||'').toLowerCase();
+  const filter  = document.getElementById('policyFilter')?.value||'All';
+  let filtered  = policies.filter(p=>{
+    const matchStatus = filter==='All' || p.status===filter;
+    const matchSearch = !search || p.id.toLowerCase().includes(search) ||
+      p.name.toLowerCase().includes(search) || p.areaName.toLowerCase().includes(search);
+    return matchStatus && matchSearch;
+  });
+
+  const total = filtered.length;
+  const pages = Math.ceil(total/PAGE_SIZE)||1;
+  if (policyPage > pages) policyPage = pages;
+  const slice = filtered.slice((policyPage-1)*PAGE_SIZE, policyPage*PAGE_SIZE);
+
+  document.getElementById('policyTableBody').innerHTML = slice.map(p=>`
+    <tr>
+      <td class="mono">${p.id}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.areaName}</td>
+      <td>${p.province}</td>
+      <td><span class="badge badge-${p.status.toLowerCase()}">${p.status}</span></td>
+      <td class="mono">${p.issueDate}</td>
+      <td class="mono">R${p.monthlyPremium.toFixed(2)}</td>
+      <td class="mono">R${p.expAnnualClaims.toFixed(2)}</td>
+      <td class="mono">R${(p.cumClaims||0).toFixed(2)}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${p.status==='Active'
+            ? `<button class="btn btn-warn btn-sm" onclick="confirmLapse('${p.id}')">📉 Lapse</button>`
+            : `<button class="btn btn-outline btn-sm" onclick="confirmReactivate('${p.id}')">✅ Reactivate</button>`
+          }
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('${p.id}')">🗑️ Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  // Pagination
+  let pg = `<span style="font-size:0.82rem;color:var(--muted)">${total.toLocaleString()} policies</span>`;
+  if (pages > 1) {
+    pg += `<button class="btn btn-outline btn-sm" onclick="policyPage=Math.max(1,policyPage-1);renderPolicyTable()" ${policyPage===1?'disabled':''}>← Prev</button>`;
+    pg += `<span style="font-size:0.82rem;color:var(--muted)">Page ${policyPage}/${pages}</span>`;
+    pg += `<button class="btn btn-outline btn-sm" onclick="policyPage=Math.min(${pages},policyPage+1);renderPolicyTable()" ${policyPage===pages?'disabled':''}>Next →</button>`;
+  }
+  document.getElementById('policyPagination').innerHTML = pg;
+}
+
+// ════════════════════════════════════════
+// POLICY ACTIONS
+// ════════════════════════════════════════
+let pendingAction = null;
+
+function confirmLapse(id) {
+  const policy = policies.find(p=>p.id===id);
+  pendingAction = ()=>lapsePolicy(id);
+  showModal('Mark Policy as Lapsed',
+    `Are you sure you want to mark <strong>${policy.name}</strong> (${id}) as Lapsed?<br><br>This will record the lapse and remove the policy from the active portfolio.`,'Lapse Policy','btn-warn');
+}
+
+function confirmReactivate(id) {
+  const policy = policies.find(p=>p.id===id);
+  pendingAction = ()=>reactivatePolicy(id);
+  showModal('Reactivate Policy',
+    `Reactivate <strong>${policy.name}</strong> (${id}) back to Active status?`,'Reactivate','btn-primary');
+}
+
+function confirmDelete(id) {
+  const policy = policies.find(p=>p.id===id);
+  pendingAction = ()=>deletePolicy(id);
+  showModal('Delete Policy',
+    `⚠️ Permanently delete <strong>${policy.name}</strong> (${id})?<br><br>This cannot be undone. All claims linked to this policy will remain.`,'Delete','btn-danger');
+}
+
+function lapsePolicy(id) {
+  const policy = policies.find(p=>p.id===id);
+  if (!policy) return;
+  policy.status = 'Lapsed';
+  const today = new Date().toISOString().split('T')[0];
+  // Add to lapses register if not already there
+  if (!lapses.find(l=>l.policyId===id)) {
+    const issueDate = new Date(policy.issueDate);
+    const lapseDate = new Date(today);
+    const tenure = Math.max(0,Math.floor((lapseDate-issueDate)/(1000*60*60*24*30)));
+    lapses.push({
+      policyId:policy.id,name:policy.name,area:policy.area,
+      areaName:policy.areaName,province:policy.province,
+      lapseDate:today,reason:'Manual — admin entry',tenure
+    });
+  }
+  saveData(); refreshAll();
+  toast(`📉 Policy ${id} marked as Lapsed`,'warn');
+  closeModal();
+}
+
+function reactivatePolicy(id) {
+  const policy = policies.find(p=>p.id===id);
+  if (policy) { policy.status='Active'; }
+  // Remove from lapses
+  lapses = lapses.filter(l=>l.policyId!==id);
+  saveData(); refreshAll();
+  toast(`✅ Policy ${id} reactivated`);
+  closeModal();
+}
+
+function deletePolicy(id) {
+  policies = policies.filter(p=>p.id!==id);
+  lapses   = lapses.filter(l=>l.policyId!==id);
+  saveData(); refreshAll();
+  toast(`🗑️ Policy ${id} deleted`,'warn');
+  closeModal();
+}
+
+// ════════════════════════════════════════
+// CLAIMS TABLE
+// ════════════════════════════════════════
+function renderClaimTable() {
+  const search = (document.getElementById('claimSearch')?.value||'').toLowerCase();
+  const filtered = claims.filter(c=>
+    !search || c.id.toLowerCase().includes(search) ||
+    c.areaName.toLowerCase().includes(search) || c.peril.toLowerCase().includes(search)
+  );
+  document.getElementById('claimTableBody').innerHTML = filtered.map(c=>`
+    <tr>
+      <td class="mono">${c.id}</td>
+      <td class="mono">${c.date}</td>
+      <td>${c.areaName}</td>
+      <td>${c.province}</td>
+      <td><span class="badge ${c.peril==='Flood'?'badge-medium':'badge-high'}">${c.peril}</span></td>
+      <td>${c.tier}</td>
+      <td style="text-align:right">${c.policiesAffected}</td>
+      <td class="mono" style="text-align:right">R${c.benefit.toLocaleString()}</td>
+      <td class="mono" style="text-align:right;font-weight:700">R${c.totalPayout.toLocaleString()}</td>
+      <td style="font-size:0.78rem;color:var(--muted)">${c.station||'—'}</td>
+    </tr>
+  `).join('');
+}
+
+// ════════════════════════════════════════
+// GEOGRAPHIC TABLE
+// ════════════════════════════════════════
+function renderGeographic() {
+  const activePolicies = policies.filter(p=>p.status==='Active');
+  const total = activePolicies.length || 1;
+
+  // Aggregate per area
+  const areaMap = {};
+  AREAS.forEach(a=>{areaMap[a.key]={...a,active:0,claimEvents:0,cumPaid:0}});
+  activePolicies.forEach(p=>{if(areaMap[p.area])areaMap[p.area].active++});
+  claims.forEach(c=>{
+    if(areaMap[c.area]){areaMap[c.area].claimEvents++;areaMap[c.area].cumPaid+=c.totalPayout}
+  });
+
+  const sorted = Object.values(areaMap).sort((a,b)=>b.active-a.active);
+
+  // Bar chart
+  const maxActive = Math.max(...sorted.map(a=>a.active),1);
+  let barHtml = '<div class="chart-wrap">';
+  sorted.slice(0,10).forEach(a=>{
+    const pct = (a.active/maxActive*100).toFixed(0);
+    const riskColor = a.flood==='High'?'var(--danger)':a.flood==='Medium'?'var(--warning)':'var(--success)';
+    barHtml += `<div class="bar-row">
+      <div class="bar-label" style="font-size:0.75rem">${a.name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${riskColor}">${a.active}</div></div>
+      <div class="bar-val">${(a.active/total*100).toFixed(1)}%</div>
+    </div>`;
+  });
+  barHtml += '</div>';
+  document.getElementById('geoBarChart').innerHTML = barHtml;
+
+  // Risk concentration
+  const highFlood = sorted.filter(a=>a.flood==='High').reduce((s,a)=>s+a.active,0);
+  const highHeat  = sorted.filter(a=>a.heat==='High').reduce((s,a)=>s+a.active,0);
+  const maxArea   = sorted[0] || {name:'—',active:0};
+  document.getElementById('riskConcentration').innerHTML = `
+    <div class="dist-grid">
+      <div class="dist-card"><div class="dist-val">${(highFlood/total*100).toFixed(1)}%</div><div class="dist-label">Policies in High Flood Risk areas</div></div>
+      <div class="dist-card"><div class="dist-val">${(highHeat/total*100).toFixed(1)}%</div><div class="dist-label">Policies in High Heat Risk areas</div></div>
+      <div class="dist-card"><div class="dist-val">${(maxArea.active/total*100).toFixed(1)}%</div><div class="dist-label">Largest single area (${maxArea.name})</div></div>
+      <div class="dist-card"><div class="dist-val">${AREAS.length}</div><div class="dist-label">Geographic areas covered</div></div>
+    </div>
+    <div style="margin-top:12px;padding:12px 16px;background:var(--warning-l);border-radius:10px;font-size:0.82rem;color:var(--text)">
+      <strong>⚠️ ILO s6.4 Geographic Concentration:</strong> High concentration (>40% in one area) triggers reinsurance review. Largest area is ${(maxArea.active/total*100).toFixed(1)}% — ${(maxArea.active/total*100) > 40 ? '⚠️ REVIEW REQUIRED' : '✅ Within limits'}.
+    </div>
+  `;
+
+  // Table
+  document.getElementById('geoTableBody').innerHTML = sorted.map(a=>{
+    const monthlyPrem = a.active * MONTHLY_PREMIUM;
+    const expAnnClm   = a.active * EXP_ANNUAL_CLM;
+    return `<tr>
+      <td><strong>${a.name}</strong></td>
+      <td class="mono">${a.key}</td>
+      <td>${a.province}</td>
+      <td style="text-align:right">${a.active}</td>
+      <td style="text-align:right">${(a.active/total*100).toFixed(2)}%</td>
+      <td class="mono" style="text-align:right">R${monthlyPrem.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td class="mono" style="text-align:right">R${expAnnClm.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td style="text-align:right">${a.claimEvents}</td>
+      <td class="mono" style="text-align:right">R${a.cumPaid.toLocaleString()}</td>
+      <td><span class="badge badge-${a.flood.toLowerCase()}">${a.flood}</span></td>
+      <td><span class="badge badge-${a.heat.toLowerCase()}">${a.heat}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+// INCOME STATEMENT
+// ════════════════════════════════════════
+function renderIncome() {
+  const m = metrics();
+  const activePol = m.active.length;
+  const gpi_budget  = activePol * ANNUAL_PREMIUM;
+  const gpi_actual  = activePol * ANNUAL_PREMIUM; // assume full year for simplicity
+  const inv_budget  = gpi_budget * 0.015;   // 1.5% return on reserves
+  const inv_actual  = inv_budget * 0.8;
+  const tot_income_b = gpi_budget + inv_budget;
+  const tot_income_a = gpi_actual + inv_actual;
+
+  const clm_budget  = gpi_budget * 0.50;
+  const clm_actual  = m.totalClaimsPaid;
+  const exp_budget  = gpi_budget * 0.25;  // variable expenses
+  const exp_actual  = exp_budget;
+  const ri_budget   = gpi_budget * 0.15;
+  const ri_actual   = ri_budget;
+  const tot_out_b   = clm_budget + exp_budget + ri_budget;
+  const tot_out_a   = clm_actual + exp_actual + ri_actual;
+
+  const profit_b    = tot_income_b - tot_out_b;
+  const profit_a    = tot_income_a - tot_out_a;
+
+  function isRow(label,b,a,bold=false,section=false) {
+    const vr = a - b;
+    const vPct = b !== 0 ? (vr/Math.abs(b)*100).toFixed(1) : '—';
+    const varCls = vr >= 0 ? 'is-var-pos' : 'is-var-neg';
+    const rowCls = section ? 'is-section' : bold ? 'is-total' : '';
+    return `<div class="is-row ${rowCls}">
+      <span>${label}</span>
+      <span class="is-val" style="text-align:right;min-width:100px">R ${fmt(b)}</span>
+      <span class="is-val" style="text-align:right;min-width:100px">R ${fmt(a)}</span>
+      <span class="is-val ${varCls}" style="text-align:right;min-width:80px">${vr>=0?'+':''}${fmt(vr)}</span>
+    </div>`;
+  }
+
+  let html = `
+    <div class="is-row" style="font-weight:700;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);padding-bottom:4px">
+      <span>Line Item</span><span>Budget</span><span>Actual</span><span>Variance</span>
+    </div>
+    ${isRow('A. INCOME',0,0,false,true)}
+    ${isRow('  Gross Premium Income',gpi_budget,gpi_actual)}
+    ${isRow('  Investment Income',inv_budget,inv_actual)}
+    ${isRow('  TOTAL INCOME',tot_income_b,tot_income_a,true)}
+    ${isRow('B. OUTGO',0,0,false,true)}
+    ${isRow('  Claims Paid',clm_budget,clm_actual)}
+    ${isRow('  Variable Expenses (25% GP)',exp_budget,exp_actual)}
+    ${isRow('  Reinsurance Cost (15% GP)',ri_budget,ri_actual)}
+    ${isRow('  TOTAL OUTGO',tot_out_b,tot_out_a,true)}
+    ${isRow('C. UNDERWRITING PROFIT',profit_b,profit_a,true)}
+  `;
+  document.getElementById('incomeStatement').innerHTML = html;
+
+  // Ratios
+  const lrAct  = gpi_actual>0?clm_actual/gpi_actual:0;
+  const erAct  = gpi_actual>0?exp_actual/gpi_actual:0;
+  const rrAct  = gpi_actual>0?ri_actual/gpi_actual:0;
+  const crAct  = lrAct+erAct+rrAct;
+  const pmAct  = tot_income_a>0?profit_a/tot_income_a:0;
+
+  function ratioRow(label,actual,target,warn,trigger) {
+    const pct = (actual*100).toFixed(1)+'%';
+    const tpct = (target*100).toFixed(1)+'%';
+    const cls = actual>=(trigger||9999)?'danger':actual>=(warn||9999)?'warn':'ok';
+    const icon = cls==='ok'?'✅':cls==='warn'?'⚠️':'🚨';
+    return `<div class="alert alert-${cls}" style="padding:10px 14px;margin-bottom:8px">
+      <span>${icon}</span>
+      <div style="flex:1;font-size:0.85rem"><strong>${label}</strong>
+        <div style="display:flex;justify-content:space-between;margin-top:2px">
+          <span>Actual: <strong>${pct}</strong></span>
+          <span>Target: <strong>${tpct}</strong></span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('ratioPanel').innerHTML =
+    ratioRow('Loss Ratio (Claims / GP)',lrAct,0.50,0.55,0.65)+
+    ratioRow('Expense Ratio (Exp / GP)',erAct,0.25,0.30,0.35)+
+    ratioRow('Reinsurance Ratio (RI / GP)',rrAct,0.15,0.18,0.20)+
+    ratioRow('Combined Ratio',crAct,0.90,0.95,1.00)+
+    ratioRow('Profit Margin',pmAct,0.05,0.03,-1);
+
+  // 10-year projection table
+  document.getElementById('projTableBody').innerHTML = PROJECTION.map(y=>{
+    const lrCls = y.lr>0.65?'color:var(--danger)':y.lr>0.55?'color:var(--warning)':'color:var(--success)';
+    const crCls = y.cr>1.0?'color:var(--danger)':y.cr>0.95?'color:var(--warning)':'color:var(--success)';
+    return `<tr>
+      <td><strong>${y.yr}</strong></td>
+      <td style="text-align:right">${y.pol.toLocaleString()}</td>
+      <td class="mono" style="text-align:right">R${fmt(y.gp)}</td>
+      <td class="mono" style="text-align:right">R${fmt(y.claims)}</td>
+      <td class="mono" style="text-align:right">R${fmt(y.expenses)}</td>
+      <td class="mono" style="text-align:right;${y.profit>0?'color:var(--success)':'color:var(--danger)'}">R${fmt(y.profit)}</td>
+      <td class="mono" style="text-align:right;${lrCls}">${(y.lr*100).toFixed(1)}%</td>
+      <td class="mono" style="text-align:right;${crCls}">${(y.cr*100).toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+// MONITORING FRAMEWORK
+// ════════════════════════════════════════
+function renderMonitoring() {
+  const m = metrics();
+
+  const iloMetrics = [
+    {metric:'Loss Ratio (monthly)',current:(m.lossRatio*100).toFixed(1)+'%',target:'50%',warn:'55%',trigger:'65%',freq:'Monthly'},
+    {metric:'Combined Ratio',current:'95.0%',target:'95%',warn:'98%',trigger:'100%',freq:'Monthly'},
+    {metric:'Lapse Rate',current:(m.lapseRate*100).toFixed(1)+'%',target:'25%',warn:'30%',trigger:'40%',freq:'Monthly'},
+    {metric:'Flood Tier 3 Events (YTD)',current:String(claims.filter(c=>c.tierKey==='F3').length),target:'0',warn:'1',trigger:'2',freq:'Monthly'},
+    {metric:'Heat Tier 2 Events (YTD)',current:String(claims.filter(c=>c.tierKey==='H2').length),target:'0',warn:'1',trigger:'2',freq:'Monthly'},
+    {metric:'Active Policy Count',current:m.active.length.toLocaleString(),target:'17,000',warn:'15,000',trigger:'12,000',freq:'Monthly'},
+    {metric:'Gross Premium Income (annual)',current:'R'+fmt(m.annualPremiumBudget),target:'R13,888,050',warn:'—',trigger:'—',freq:'Annual'},
+  ];
+
+  document.getElementById('iloMetrics').innerHTML = `
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Current</th><th>Target</th><th>Warning</th><th>Trigger</th><th>Freq</th></tr></thead>
+      <tbody>${iloMetrics.map(r=>`<tr>
+        <td><strong>${r.metric}</strong></td>
+        <td class="mono">${r.current}</td>
+        <td class="mono" style="color:var(--success)">${r.target}</td>
+        <td class="mono" style="color:var(--warning)">${r.warn}</td>
+        <td class="mono" style="color:var(--danger)">${r.trigger}</td>
+        <td style="font-size:0.78rem;color:var(--muted)">${r.freq}</td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`;
+
+  const checklist = [
+    'Compare actual trigger frequencies vs. pricing assumptions (Flood/heat λ)',
+    'Review loss ratio experience vs. 50% target — flag if >65% for 3+ months',
+    'Update Poisson λ estimates with new SAWS / ERA5 annual data',
+    'Review expense ratio — verify CPI escalation (5.5% p.a.) applied correctly',
+    'Assess retention / lapse rate vs. 75% annual renewal assumption',
+    'Review XL reinsurance programme — check if aggregate limits approached',
+    'Recalculate net and gross premium for coming year using updated assumptions',
+    'Submit revised premium to FSCA if change exceeds 10% (regulatory requirement)',
+  ];
+
+  document.getElementById('repricingChecklist').innerHTML = checklist.map((item,i)=>`
+    <div style="display:flex;gap:10px;padding:10px 12px;border-radius:8px;margin-bottom:6px;background:${i%2===0?'var(--teal-xl)':'transparent'};font-size:0.85rem">
+      <span style="color:var(--teal-dd);font-weight:700;flex-shrink:0">${i+1}.</span>
+      <span>${item}</span>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════
+// ADD POLICY FORM
+// ════════════════════════════════════════
+function populateAreaDropdowns() {
+  ['f-area','c-area'].forEach(id=>{
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    AREAS.forEach(a=>{
+      const opt = document.createElement('option');
+      opt.value = a.key;
+      opt.textContent = `${a.name} (${a.province})`;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+function addPolicy() {
+  const name = document.getElementById('f-name').value.trim();
+  const area = document.getElementById('f-area').value;
+  const age  = parseInt(document.getElementById('f-age').value);
+  const sex  = document.getElementById('f-sex').value;
+  const date = document.getElementById('f-date').value;
+
+  if (!name||!area||!age||!sex||!date) { toast('Please fill all required fields','error'); return; }
+  const areaObj = AREAS.find(a=>a.key===area);
+  const newId = `KH-2026-${String(policies.length+1).padStart(4,'0')}`;
+
+  policies.push({
+    id:newId, name, area, areaName:areaObj.name, province:areaObj.province,
+    status:'Active', issueDate:date, monthlyPremium:MONTHLY_PREMIUM,
+    annualPremium:ANNUAL_PREMIUM, expAnnualClaims:EXP_ANNUAL_CLM, cumClaims:0,
+    age, sex,
+    language: document.getElementById('f-lang').value,
+    payment:  document.getElementById('f-pay').value,
+    channel:  document.getElementById('f-chan').value
+  });
+
+  saveData(); refreshAll();
+  toast(`✅ Policy ${newId} added for ${name}`);
+  clearPolicyForm();
+}
+
+function clearPolicyForm() {
+  ['f-name','f-age','f-date'].forEach(id=>document.getElementById(id).value='');
+  ['f-area','f-sex'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ════════════════════════════════════════
+// ADD CLAIM EVENT
+// ════════════════════════════════════════
+const TIER_CONFIG = {
+  Flood:[ {key:'F1',tier:'Tier 1 (≥50mm)',benefit:500},{key:'F2',tier:'Tier 2 (≥100mm)',benefit:1500},{key:'F3',tier:'Tier 3 (≥150mm)',benefit:2500} ],
+  Heat: [ {key:'H1',tier:'Tier 1 (≥35°C/3d)',benefit:500},{key:'H2',tier:'Tier 2 (≥38°C/3d)',benefit:1000} ]
+};
+
+function updateTierSelect() {
+  const peril = document.getElementById('c-peril').value;
+  const tierSel = document.getElementById('c-tier');
+  tierSel.innerHTML = '<option value="">Select tier…</option>';
+  tierSel.disabled = !peril;
+  if (peril && TIER_CONFIG[peril]) {
+    TIER_CONFIG[peril].forEach(t=>{
+      const opt=document.createElement('option');
+      opt.value=t.key;
+      opt.textContent=`${t.tier} — R${t.benefit.toLocaleString()} per policy`;
+      tierSel.appendChild(opt);
+    });
+  }
+  tierSel.onchange = updateClaimPreview;
+  document.getElementById('c-area').onchange = updateClaimPreview;
+  updateClaimPreview();
+}
+
+function updateClaimPreview() {
+  const areaKey  = document.getElementById('c-area').value;
+  const tierKey  = document.getElementById('c-tier').value;
+  const peril    = document.getElementById('c-peril').value;
+  const preview  = document.getElementById('claimPreview');
+  if (!areaKey||!tierKey||!peril) { preview.style.display='none'; return; }
+
+  const tierCfg = TIER_CONFIG[peril]?.find(t=>t.key===tierKey);
+  if (!tierCfg) { preview.style.display='none'; return; }
+  const affected = policies.filter(p=>p.area===areaKey&&p.status==='Active').length;
+  const total = tierCfg.benefit * affected;
+
+  preview.style.display='block';
+  preview.innerHTML = `<strong>📋 Claim Preview:</strong> ${affected} active policies in ${AREAS.find(a=>a.key===areaKey)?.name||areaKey} × R${tierCfg.benefit.toLocaleString()} = <strong>R${total.toLocaleString()} total payout</strong>. This trigger event will be applied to all ${affected} policyholders automatically.`;
+}
+
+function addClaimEvent() {
+  const areaKey = document.getElementById('c-area').value;
+  const date    = document.getElementById('c-date').value;
+  const peril   = document.getElementById('c-peril').value;
+  const tierKey = document.getElementById('c-tier').value;
+  const station = document.getElementById('c-station').value;
+  const measure = parseFloat(document.getElementById('c-measure').value)||null;
+
+  if (!areaKey||!date||!peril||!tierKey) { toast('Please fill all required fields','error'); return; }
+
+  const areaObj  = AREAS.find(a=>a.key===areaKey);
+  const tierCfg  = TIER_CONFIG[peril]?.find(t=>t.key===tierKey);
+  const affected = policies.filter(p=>p.area===areaKey&&p.status==='Active');
+
+  if (affected.length===0) { toast('No active policies in this area','warn'); return; }
+
+  const totalPayout = tierCfg.benefit * affected.length;
+  const month = parseInt(date.split('-')[1]);
+  const newId = `CL-${String(claims.length+1).padStart(5,'0')}`;
+
+  claims.push({
+    id:newId, date, month, area:areaKey, areaName:areaObj.name, province:areaObj.province,
+    peril, tier:tierCfg.tier, tierKey:tierKey, benefit:tierCfg.benefit,
+    policiesAffected:affected.length, totalPayout, station:station||'Manual Entry',
+    rainfall: peril==='Flood'?measure:null, temp:peril==='Heat'?measure:null
+  });
+
+  affected.forEach(p=>{ p.cumClaims=(p.cumClaims||0)+tierCfg.benefit; });
+
+  saveData(); refreshAll();
+  toast(`⚡ Claim ${newId} recorded — ${affected.length} policies, R${totalPayout.toLocaleString()} total`);
+  clearClaimForm();
+  document.getElementById('claimPreview').style.display='none';
+}
+
+function clearClaimForm() {
+  ['c-area','c-peril','c-station','c-measure'].forEach(id=>document.getElementById(id).value='');
+  const ts = document.getElementById('c-tier');
+  ts.innerHTML='<option value="">Select peril first…</option>';
+  ts.disabled=true;
+  document.getElementById('c-date').value='2026-01-01';
+}
+
+// ════════════════════════════════════════
+// UI UTILITIES
+// ════════════════════════════════════════
+function fmt(n) {
+  if (n===null||n===undefined||isNaN(n)) return '0';
+  return Math.round(n).toLocaleString('en-ZA');
+}
+
+function showPane(id, btn) {
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  btn.classList.add('active');
+
+  // Lazy render on tab switch
+  if (id==='dashboard')   renderDashboard();
+  if (id==='policies')    { renderPolicyTable(); }
+  if (id==='claims')      renderClaimTable();
+  if (id==='geographic')  renderGeographic();
+  if (id==='income')      renderIncome();
+  if (id==='monitoring')  renderMonitoring();
+}
+
+function refreshAll() {
+  // Re-render whichever pane is active
+  const activePaneId = document.querySelector('.pane.active')?.id?.replace('pane-','');
+  if (activePaneId) showPane(activePaneId, document.querySelector('.tab.active'));
+}
+
+function toast(msg, type='') {
+  const area = document.getElementById('toastArea');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type?' '+type:'');
+  t.innerHTML = `<span>${msg}</span>`;
+  area.appendChild(t);
+  setTimeout(()=>t.remove(), 4500);
+}
+
+function showModal(title, body, confirmLabel='Confirm', confirmClass='btn-danger') {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  const btn = document.getElementById('modalConfirm');
+  btn.textContent = confirmLabel;
+  btn.className = `btn ${confirmClass}`;
+  btn.onclick = ()=>pendingAction&&pendingAction();
+  document.getElementById('modal').style.display='flex';
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display='none';
+  pendingAction=null;
+}
+
+// Close modal on bg click
+document.getElementById('modal').addEventListener('click', e=>{
+  if(e.target===document.getElementById('modal')) closeModal();
+});
+
+// Search listeners
+document.getElementById('policySearch').addEventListener('input',()=>{policyPage=1;renderPolicyTable()});
+document.getElementById('claimSearch').addEventListener('input',renderClaimTable);
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+// Version bump — clears old cached data so new simulation runs
+const DATA_VERSION = 'v6';
+if (localStorage.getItem('khul_version') !== DATA_VERSION) {
+  localStorage.removeItem('khul_policies');
+  localStorage.removeItem('khul_claims');
+  localStorage.removeItem('khul_lapses');
+  localStorage.setItem('khul_version', DATA_VERSION);
+}
+
+loadData();
+populateAreaDropdowns();
+renderDashboard();
+</script>
+</body>
+</html>
